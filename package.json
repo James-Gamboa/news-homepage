@@ -4,19 +4,31 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "sass": "node-sass -w sass -o public/css",
-    "sass-build": "node-sass sass -o public/css --output-style compressed",
+    "sass": "sass --watch sass:public/css",
+    "sass-build": "sass sass:public/css --style=compressed",
     "dev-server": "live-server --watch=\"*.html,public\"",
     "eslint": "eslint js",
-    "dev": "concurrently \"npm run sass\" \"npm run dev-server\" "
+    "dev": "concurrently \"npm run sass\" \"npm run dev-server\" ",
+    "audit:prod": "npm audit --omit=dev --audit-level high",
+    "audit:node": "is-my-node-vulnerable",
+    "audit:signatures": "npm audit signatures",
+    "audit:lockfile": "lockfile-lint --path package-lock.json --type npm --allowed-hosts npm --validate-https",
+    "audit:secrets": "gitleaks git --redact --verbose",
+    "audit:secrets:staged": "gitleaks git --pre-commit --staged --redact --verbose",
+    "audit:sast": "semgrep scan --config p/nodejsscan --metrics=off --error",
+    "validate": "npm run audit:lockfile && npm run audit:signatures && npm run audit:node && npm run audit:prod"
   },
   "author": "james",
   "license": "ISC",
-  "dependencies": {
-    "concurrently": "^7.6.0",
+  "engines": {
+    "node": ">=24.22.3"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "is-my-node-vulnerable": "^1.6.1",
     "live-server": "^1.2.2",
-    "livereload": "^0.9.3",
-    "node-sass": "^8.0.0",
-    "sass": "^1.57.1"
+    "livereload": "^0.10.3",
+    "lockfile-lint": "^5.1.1",
+    "sass": "^1.108.2"
   }
 }
